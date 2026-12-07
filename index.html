@@ -211,13 +211,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const img=(u,i)=>`img/${u.id}_${i}.jpg`;
 const rooms=u=>u.br?`${u.br} bedroom${u.br>1?'s':''}`:'Studio';
 let filt='all',minG=1;
-$('#cols').innerHTML=Object.entries(C).map(([k,v])=>`<a class="col" href="#stays" data-f="${k}"><div class="arch"><img loading="lazy" src="img/${v.img}.jpg" alt="${esc(v.n)}"></div><div><h3>${v.n}</h3><small>${U.filter(u=>u.c===k).length} homes · ${v.d}</small></div></a>`).join('');
+// Card photos wait for page load so they don't compete with the hero.
+let later='data-src';
+window.addEventListener('load',()=>{later='src';document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src');});},{once:true});
+$('#cols').innerHTML=Object.entries(C).map(([k,v])=>`<a class="col" href="#stays" data-f="${k}"><div class="arch"><img loading="lazy" ${later}="img/${v.img}.jpg" alt="${esc(v.n)}"></div><div><h3>${v.n}</h3><small>${U.filter(u=>u.c===k).length} homes · ${v.d}</small></div></a>`).join('');
 const F=[['all','All'],['villa','Pool villas'],['apt','Apartments'],['studio','Studios']];
 function chips(){$('#chips').innerHTML=F.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}
 function grid(){
   const L=U.filter(u=>(filt==='all'||u.c===filt)&&u.g>=minG);
   $('#count').textContent=`${L.length} of ${U.length} homes`+(minG>1?` for ${minG}+ guests`:'');
-  $('#grid').innerHTML=L.length?L.map(u=>`<a class="u" href="#u-${u.id}"><div class="arch"><img loading="lazy" src="${img(u,u.cv)}" alt="${esc(u.t)}"></div><div class="row"><h3>${esc(u.t)}</h3>${u.r?`<span class="star">★ ${u.r}</span>`:''}</div><div class="meta">${esc(u.loc)} · ${rooms(u)} · ${u.g} guests</div></a>`).join(''):`<div class="empty">No home fits ${minG} guests in this group. Try all stays.</div>`;
+  $('#grid').innerHTML=L.length?L.map(u=>`<a class="u" href="#u-${u.id}"><div class="arch"><img loading="lazy" ${later}="${img(u,u.cv)}" alt="${esc(u.t)}"></div><div class="row"><h3>${esc(u.t)}</h3>${u.r?`<span class="star">★ ${u.r}</span>`:''}</div><div class="meta">${esc(u.loc)} · ${rooms(u)} · ${u.g} guests</div></a>`).join(''):`<div class="empty">No home fits ${minG} guests in this group. Try all stays.</div>`;
 }
 chips();grid();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;chips();grid();});
