@@ -124,7 +124,7 @@ footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;
   </div>
   <div class="duo">
     <div class="arch a1"><picture style="display:contents"><source media="(max-width:480px)" srcset="img/hero-a1-phone.webp"><img src="img/hero-a1.webp" fetchpriority="high" alt="Private pool of a La Porta villa at sunset"></picture></div>
-    <div class="arch a2"><picture style="display:contents"><source media="(max-width:600px)" srcset="img/hero-a2.webp"><img src="img/hero-a2-full.webp" alt="Beachfront pool cabana at dusk"></picture></div>
+    <div class="arch a2"><picture style="display:contents"><source id="a2s" media="(max-width:600px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-srcset="img/hero-a2.webp"><img src="img/hero-a2-full.webp" alt="Beachfront pool cabana at dusk"></picture></div>
   </div>
 </div></section>
 
@@ -213,7 +213,7 @@ const rooms=u=>u.br?`${u.br} bedroom${u.br>1?'s':''}`:'Studio';
 let filt='all',minG=1;
 // Card photos wait for page load so they don't compete with the hero.
 let later='data-src';
-window.addEventListener('load',()=>{later='src';document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src');});},{once:true});
+window.addEventListener('load',()=>{later='src';$('#a2s').srcset=$('#a2s').dataset.srcset;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src');});},{once:true});
 $('#cols').innerHTML=Object.entries(C).map(([k,v])=>`<a class="col" href="#stays" data-f="${k}"><div class="arch"><img loading="lazy" ${later}="img/${v.img}.jpg" alt="${esc(v.n)}"></div><div><h3>${v.n}</h3><small>${U.filter(u=>u.c===k).length} homes · ${v.d}</small></div></a>`).join('');
 const F=[['all','All'],['villa','Pool villas'],['apt','Apartments'],['studio','Studios']];
 function chips(){$('#chips').innerHTML=F.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}
